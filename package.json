@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
+    "build:mcp": "node scripts/build-mcp.mjs",
     "tauri": "tauri"
   },
   "dependencies": {

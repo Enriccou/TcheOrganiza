@@ -1,11 +1,20 @@
 // Casca do app: toda a lógica fica em TypeScript (src/). Aqui só os plugins:
-// arquivos, seletor de pasta e memória das pastas escolhidas entre aberturas do app.
+// arquivos, seletor de pasta e memória das pastas escolhidas entre aberturas do app,
+// além do caminho do servidor MCP (sidecar instalado ao lado do app).
+#[tauri::command]
+fn mcp_server_path() -> Result<String, String> {
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let dir = exe.parent().ok_or("pasta do app não encontrada")?;
+    Ok(dir.join("tcheorganiza-mcp.exe").to_string_lossy().into_owned())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_persisted_scope::init())
+        .invoke_handler(tauri::generate_handler![mcp_server_path])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o TcheOrganiza");
 }

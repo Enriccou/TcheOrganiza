@@ -17,4 +17,4 @@ const platform = createNodePlatform({
   defaultDataFolder: arg('default-data-folder') ?? join(homedir(), 'Documents', 'TcheOrganiza'),
 })
 
-await createMcpServer(async () => (await composeApp(platform)).app).connect(new StdioServerTransport())
+void createMcpServer(async () => (await composeApp(platform)).app).connect(new StdioServerTransport())
