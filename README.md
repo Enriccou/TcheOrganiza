@@ -24,12 +24,26 @@
 - **Páginas** de anotação por projeto
 - **Tema escuro**, aparência e fonte ajustáveis
 - **Lixeira** com restauração de projetos
+- **Conexão com IA** via MCP: uma IA lê seus projetos e cria cards, sem nuvem
 - **Dados abertos**: uma pasta de JSON, fácil de copiar e sincronizar ([formato](docs/formato-json.md))
 
 ## Instalar
 
 Gere o instalador (veja abaixo) e execute `TcheOrganiza_0.1.0_x64-setup.exe`.
 Os dados ficam em `Documentos\TcheOrganiza` e a pasta pode ser trocada nas configurações.
+
+## Conectar com IA (MCP)
+
+O instalador já traz o servidor MCP (`tcheorganiza-mcp.exe`, ao lado do app), sem exigir Node instalado.
+
+1. No app, abra **Configurações › Inteligência artificial** e clique em **Conectar com IA**: a configuração pronta vai para a área de transferência.
+2. Cole no arquivo de configuração do cliente (no Claude Desktop: **Configurações › Desenvolvedor › Editar configuração**) e reinicie o cliente.
+
+Ferramentas: `listar_projetos`, `ler_kanban`, `criar_card`, `editar_card`, `mover_card`, `alternar_item_checklist`, `adicionar_item_checklist`, `criar_pagina`, `ler_pagina`.
+
+- A IA só lê e grava na pasta de dados configurada e **não tem ferramenta de exclusão**.
+- O servidor usa os mesmos commands e queries do app. Quando a IA grava, o app recarrega sozinho.
+- Se você trocar a pasta de dados nas configurações, o servidor passa a usar a nova na próxima chamada.
 
 ## Desenvolver
 
@@ -40,6 +54,7 @@ npm install
 npm test               # testes (vitest)
 npm run dev            # navegador, com dados de demonstração em memória
 npm run tauri dev      # app Windows de verdade
+npm run build:mcp      # gera o executável do servidor MCP (o tauri dev/build já faz isso)
 npm run tauri build    # instalador em src-tauri/target/release/bundle/nsis
 ```
 
@@ -52,4 +67,4 @@ presentation  →  infrastructure  →  application  →  domain
    (React)       (JSON, Tauri)     commands/queries   regras de negócio
 ```
 
-A UI só chama `app.commands.*` e `app.queries.*`; nenhuma regra de negócio vive nela nem nos arquivos.
+A UI e o servidor MCP (`src/mcp`) só chamam `app.commands.*` e `app.queries.*`; nenhuma regra de negócio vive neles nem nos arquivos.
