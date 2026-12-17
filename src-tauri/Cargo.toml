@@ -1,0 +1,18 @@
+[package]
+name = "tcheorganiza"
+version = "0.1.0"
+description = "Organizador offline com projetos e kanban"
+edition = "2021"
+
+[lib]
+name = "tcheorganiza_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["image-png"] }
+tauri-plugin-fs = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-persisted-scope = "2"
