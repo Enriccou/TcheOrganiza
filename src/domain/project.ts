@@ -45,9 +45,9 @@ export function restoreProject(project: Project): Project {
   return { ...project, deleted: false, deletedAt: null }
 }
 
-export function createPage(input: { id: string; title?: string }, now: Date): Page {
+export function createPage(input: { id: string; title?: string; content?: string }, now: Date): Page {
   const iso = now.toISOString()
-  return { id: input.id, title: input.title?.trim() || 'Sem título', content: '', createdAt: iso, updatedAt: iso }
+  return { id: input.id, title: input.title?.trim() || 'Sem título', content: input.content ?? '', createdAt: iso, updatedAt: iso }
 }
 
 export function addPageToProject(project: Project, pageId: string): Project {

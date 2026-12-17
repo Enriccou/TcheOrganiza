@@ -3,12 +3,12 @@ import { addPageToProject, createPage } from '../../domain/project'
 import type { Dependencies } from '../ports/repositories'
 import { requireProject } from '../not-found'
 
-export interface CreatePage { projectId: string; title?: string }
+export interface CreatePage { projectId: string; title?: string; content?: string }
 export interface UpdatePage { projectId: string; pageId: string; title?: string; content?: string }
 
 export const createPageHandler = (d: Dependencies) => async (cmd: CreatePage): Promise<string> => {
   const project = await requireProject(d, cmd.projectId)
-  const page = createPage({ id: d.ids.next(), title: cmd.title }, d.clock.now())
+  const page = createPage({ id: d.ids.next(), title: cmd.title, content: cmd.content }, d.clock.now())
   await d.pages.save(project.id, page)
   await d.projects.save(addPageToProject(project, page.id))
   return page.id

@@ -103,6 +103,12 @@ describe('páginas e persistência', () => {
     expect((await app.queries.listProjects())[0].pages.map((p) => p.title)).toEqual(['Ideias'])
   })
 
+  it('cria página já com conteúdo', async () => {
+    const projectId = await app.commands.createProject({ name: 'App' })
+    const pageId = await app.commands.createPage({ projectId, title: 'Nota', content: 'texto inicial' })
+    expect((await app.queries.getPage(projectId, pageId)).content).toBe('texto inicial')
+  })
+
   it('grava o formato do documento (schemaVersion e workspace)', async () => {
     const { projectId } = await projectWithCard()
     expect(JSON.parse(store.files.get('workspace.json')!)).toEqual({ schemaVersion: 1, projectOrder: [projectId] })
