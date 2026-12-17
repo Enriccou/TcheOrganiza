@@ -16,7 +16,7 @@ async function summarize(d: Dependencies, p: Project): Promise<ProjectSummary> {
   const pages: { id: string; title: string }[] = []
   for (const pageId of p.pageOrder) {
     const page = await d.pages.get(p.id, pageId)
-    if (page) pages.push({ id: page.id, title: page.title })
+    if (page && !page.deletedAt) pages.push({ id: page.id, title: page.title })
   }
   return { id: p.id, name: p.name, color: p.color, cardCount: board ? countCards(board) : 0, pages, deletedAt: p.deletedAt }
 }
@@ -43,7 +43,7 @@ export const getKanbanQuery = (d: Dependencies) => async (projectId: string): Pr
       color: c.color,
       cards: c.cardOrder
         .map((id) => board.cards[id])
-        .filter((card): card is Card => Boolean(card))
+        .filter((card): card is Card => Boolean(card) && !card!.deletedAt)
         .map((card) => ({ ...card, age: cardAge(card, now), progress: cardProgress(card) })),
     })),
   }
@@ -53,6 +53,26 @@ export const getPageQuery = (d: Dependencies) => async (projectId: string, pageI
   const page = await d.pages.get(projectId, pageId)
   if (!page) throw new DomainError('Página não encontrada.')
   return page
+}
+
+export interface TrashView {
+  cards: { id: string; title: string; deletedAt: string }[]
+  pages: { id: string; title: string; deletedAt: string }[]
+}
+
+/** Cards e páginas excluídos de um projeto, para poderem ser restaurados. */
+export const getTrashQuery = (d: Dependencies) => async (projectId: string): Promise<TrashView> => {
+  const project = await requireProject(d, projectId)
+  const board = await requireBoard(d, projectId)
+  const pages: TrashView['pages'] = []
+  for (const id of project.pageOrder) {
+    const page = await d.pages.get(projectId, id)
+    if (page?.deletedAt) pages.push({ id, title: page.title, deletedAt: page.deletedAt })
+  }
+  return {
+    cards: Object.values(board.cards).flatMap((c) => (c.deletedAt ? [{ id: c.id, title: c.title, deletedAt: c.deletedAt }] : [])),
+    pages,
+  }
 }
 
 export interface SettingsView { settings: Settings; dataFolderPath: string }

@@ -78,10 +78,11 @@ describe('cards', () => {
     expect(card.tag).toBe('Bug')
   })
 
-  it('remove card de todas as colunas', async () => {
+  it('excluir card só o esconde (exclusão lógica)', async () => {
     const { projectId, cardId } = await projectWithCard()
     await app.commands.deleteCard({ projectId, cardId })
     expect((await app.queries.getKanban(projectId)).columns[0].cards).toHaveLength(0)
+    expect(store.files.get(`projects/${projectId}/kanban.json`)).toContain('Arrastar cards')
   })
 
   it('idade do card é calculada, não gravada', async () => {

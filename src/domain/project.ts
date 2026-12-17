@@ -16,6 +16,8 @@ export interface Page {
   content: string
   createdAt: string
   updatedAt: string
+  /** Exclusão lógica. Arquivos antigos não têm o campo. */
+  deletedAt?: string | null
 }
 
 export const PROJECT_COLORS = ['#3ddc97', '#f2a65a', '#7aa2ff', '#e879a6', '#b9a5fb', '#f2c94c']
@@ -47,9 +49,25 @@ export function restoreProject(project: Project): Project {
 
 export function createPage(input: { id: string; title?: string; content?: string }, now: Date): Page {
   const iso = now.toISOString()
-  return { id: input.id, title: input.title?.trim() || 'Sem título', content: input.content ?? '', createdAt: iso, updatedAt: iso }
+  return { id: input.id, title: input.title?.trim() || 'Sem título', content: input.content ?? '', createdAt: iso, updatedAt: iso, deletedAt: null }
 }
 
 export function addPageToProject(project: Project, pageId: string): Project {
   return { ...project, pageOrder: [...project.pageOrder, pageId] }
+}
+
+export function updateProject(project: Project, changes: { name?: string; color?: string }): Project {
+  const name = changes.name === undefined ? project.name : changes.name.trim()
+  if (!name) throw new DomainError('O projeto precisa de um nome.')
+  return { ...project, name, color: changes.color ?? project.color }
+}
+
+export function trashPage(page: Page, now: Date): Page {
+  if (page.deletedAt) throw new DomainError('A página já está na lixeira.')
+  return { ...page, deletedAt: now.toISOString(), updatedAt: now.toISOString() }
+}
+
+export function restorePage(page: Page, now: Date): Page {
+  if (!page.deletedAt) throw new DomainError('A página não está na lixeira.')
+  return { ...page, deletedAt: null, updatedAt: now.toISOString() }
 }

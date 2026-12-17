@@ -72,16 +72,13 @@ export function replaceCard(board: KanbanBoard, card: Card): KanbanBoard {
   return { ...board, cards: { ...board.cards, [card.id]: card } }
 }
 
-export function removeCard(board: KanbanBoard, cardId: string): KanbanBoard {
-  if (!board.cards[cardId]) throw new DomainError('Card não encontrado.')
-  const { [cardId]: _removed, ...rest } = board.cards
-  return {
-    cards: rest,
-    columns: board.columns.map((c) => ({ ...c, cardOrder: c.cardOrder.filter((id) => id !== cardId) })),
-  }
+export function countCards(board: KanbanBoard): number {
+  return Object.values(board.cards).filter((c) => !c.deletedAt).length
 }
 
-
-export function countCards(board: KanbanBoard): number {
-  return Object.keys(board.cards).length
+/** Acha a coluna pelo nome (sem diferenciar maiúsculas). */
+export function columnByName(board: KanbanBoard, name: string): Column {
+  const col = board.columns.find((c) => c.name.toLowerCase() === name.trim().toLowerCase())
+  if (!col) throw new DomainError(`Coluna "${name}" não existe. Use: ${board.columns.map((c) => c.name).join(', ')}.`)
+  return col
 }

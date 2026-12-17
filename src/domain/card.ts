@@ -12,6 +12,8 @@ export interface Card {
   priority: Priority
   createdAt: string
   updatedAt: string
+  /** Exclusão lógica: o card continua no arquivo, só some das telas. Arquivos antigos não têm o campo. */
+  deletedAt?: string | null
   checklist: ChecklistItem[]
 }
 
@@ -30,6 +32,7 @@ export function createCard(
     priority: input.priority ?? 'medium',
     createdAt: iso,
     updatedAt: iso,
+    deletedAt: null,
     checklist: [],
   }
 }
@@ -86,4 +89,14 @@ export function cardAge(card: Card, now: Date): string {
   if (months < 12) return months === 1 ? 'há 1 mês' : `há ${months} meses`
   const years = Math.floor(months / 12)
   return years === 1 ? 'há 1 ano' : `há ${years} anos`
+}
+
+export function trashCard(card: Card, now: Date): Card {
+  if (card.deletedAt) throw new DomainError('O card já está na lixeira.')
+  return { ...card, deletedAt: now.toISOString(), updatedAt: now.toISOString() }
+}
+
+export function restoreCard(card: Card, now: Date): Card {
+  if (!card.deletedAt) throw new DomainError('O card não está na lixeira.')
+  return { ...card, deletedAt: null, updatedAt: now.toISOString() }
 }

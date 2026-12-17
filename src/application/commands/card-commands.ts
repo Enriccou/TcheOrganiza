@@ -1,9 +1,9 @@
 import { DomainError } from '../../domain/errors'
 import {
   type CardChanges, type Priority,
-  addChecklistItem, createCard, toggleChecklistItem, updateCard,
+  addChecklistItem, createCard, restoreCard, toggleChecklistItem, trashCard, updateCard,
 } from '../../domain/card'
-import { addCard, moveCard, removeCard, replaceCard } from '../../domain/kanban'
+import { addCard, moveCard, replaceCard } from '../../domain/kanban'
 import type { Dependencies } from '../ports/repositories'
 import { requireBoard } from '../not-found'
 
@@ -11,6 +11,7 @@ export interface CreateCard { projectId: string; columnId: string; title: string
 export interface UpdateCard { projectId: string; cardId: string; changes: CardChanges }
 export interface MoveCard { projectId: string; cardId: string; toColumnId: string; position?: number }
 export interface DeleteCard { projectId: string; cardId: string }
+export interface RestoreCard { projectId: string; cardId: string }
 export interface ToggleChecklistItem { projectId: string; cardId: string; itemId: string }
 export interface AddChecklistItem { projectId: string; cardId: string; text: string; parentItemId?: string }
 
@@ -40,7 +41,12 @@ export const moveCardHandler = (d: Dependencies) => async (cmd: MoveCard): Promi
 
 export const deleteCardHandler = (d: Dependencies) => async (cmd: DeleteCard): Promise<void> => {
   const board = await requireBoard(d, cmd.projectId)
-  await d.kanbans.save(cmd.projectId, removeCard(board, cmd.cardId))
+  await d.kanbans.save(cmd.projectId, replaceCard(board, trashCard(cardOf(board, cmd.cardId), d.clock.now())))
+}
+
+export const restoreCardHandler = (d: Dependencies) => async (cmd: RestoreCard): Promise<void> => {
+  const board = await requireBoard(d, cmd.projectId)
+  await d.kanbans.save(cmd.projectId, replaceCard(board, restoreCard(cardOf(board, cmd.cardId), d.clock.now())))
 }
 
 export const toggleChecklistItemHandler = (d: Dependencies) => async (cmd: ToggleChecklistItem): Promise<void> => {

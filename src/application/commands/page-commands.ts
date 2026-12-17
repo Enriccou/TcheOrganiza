@@ -1,9 +1,10 @@
 import { DomainError } from '../../domain/errors'
-import { addPageToProject, createPage } from '../../domain/project'
+import { addPageToProject, createPage, restorePage, trashPage } from '../../domain/project'
 import type { Dependencies } from '../ports/repositories'
 import { requireProject } from '../not-found'
 
 export interface CreatePage { projectId: string; title?: string; content?: string }
+export interface DeletePage { projectId: string; pageId: string }
 export interface UpdatePage { projectId: string; pageId: string; title?: string; content?: string }
 
 export const createPageHandler = (d: Dependencies) => async (cmd: CreatePage): Promise<string> => {
@@ -23,4 +24,18 @@ export const updatePageHandler = (d: Dependencies) => async (cmd: UpdatePage): P
     content: cmd.content ?? page.content,
     updatedAt: d.clock.now().toISOString(),
   })
+}
+
+async function requirePage(d: Dependencies, projectId: string, pageId: string) {
+  const page = await d.pages.get(projectId, pageId)
+  if (!page) throw new DomainError('Página não encontrada.')
+  return page
+}
+
+export const deletePageHandler = (d: Dependencies) => async (cmd: DeletePage): Promise<void> => {
+  await d.pages.save(cmd.projectId, trashPage(await requirePage(d, cmd.projectId, cmd.pageId), d.clock.now()))
+}
+
+export const restorePageHandler = (d: Dependencies) => async (cmd: DeletePage): Promise<void> => {
+  await d.pages.save(cmd.projectId, restorePage(await requirePage(d, cmd.projectId, cmd.pageId), d.clock.now()))
 }
