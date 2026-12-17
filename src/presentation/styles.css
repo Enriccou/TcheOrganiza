@@ -99,7 +99,6 @@ button{background:none;border:0;cursor:pointer}
 .restore{color:var(--acc);font-weight:500}
 
 .chip.tag{background:hsl(var(--h) 70% 60%/.18);color:hsl(var(--h) 80% var(--tag-l))}
-.logo-preview{width:72px;height:72px;border-radius:16px;margin-left:8px;border:1px solid var(--line)}
 .settings{max-width:820px}
 .set-box{background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:18px}
 .set-row{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}

@@ -1,5 +1,5 @@
 import type { SettingsView as SettingsData } from '../application/queries/queries'
-import { FONT_FAMILIES, FONT_SIZE, type AppearanceChanges, type Theme, logoVariantFor } from '../domain/settings'
+import { FONT_FAMILIES, FONT_SIZE, type AppearanceChanges, type Theme } from '../domain/settings'
 import { FONT_STACKS } from './appearance'
 
 interface Props {
@@ -21,7 +21,7 @@ export function SettingsView({ data, canPickFolder, notice, onChangeAppearance, 
       <section className="set-box">
         <div className="sec">Aparência</div>
         <div className="set-row">
-          <div className="set-label">Tema<small>O fundo do logo muda junto.</small></div>
+          <div className="set-label">Tema</div>
           <div className="theme-pick">
             {(['dark', 'light'] as Theme[]).map((t) => (
               <button key={t} className={`theme-card ${settings.theme === t ? 'on' : ''}`} onClick={() => onChangeAppearance({ theme: t })}>
@@ -29,7 +29,6 @@ export function SettingsView({ data, canPickFolder, notice, onChangeAppearance, 
                 {THEME_LABEL[t]}
               </button>
             ))}
-            <img className="logo-preview" src={`/logo-${logoVariantFor(settings.theme)}.png`} alt="Logo do TcheOrganiza" />
           </div>
         </div>
 
