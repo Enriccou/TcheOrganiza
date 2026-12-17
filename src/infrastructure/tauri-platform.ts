@@ -1,7 +1,8 @@
+import { invoke } from '@tauri-apps/api/core'
 import { appConfigDir, dirname, documentDir, join } from '@tauri-apps/api/path'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { open } from '@tauri-apps/plugin-dialog'
-import { exists, mkdir, readDir, readTextFile, rename, writeTextFile } from '@tauri-apps/plugin-fs'
+import { exists, mkdir, readDir, readTextFile, rename, watch, writeTextFile } from '@tauri-apps/plugin-fs'
 import type { LogoVariant } from '../domain/settings'
 import type { FileEntry, FileStore } from './file-store'
 import type { Platform } from './platform'
@@ -50,6 +51,11 @@ export async function createTauriPlatform(): Promise<Platform> {
       const chosen = await open({ directory: true, recursive: true, multiple: false, defaultPath: startAt, title: 'Escolha a pasta dos dados' })
       return typeof chosen === 'string' ? chosen : null
     },
+    watchDataFolder: (path, onChange) => watch(path, onChange, { recursive: true, delayMs: 300 }),
+    aiConnection: async () => ({
+      command: await invoke<string>('mcp_server_path'),
+      args: ['--config-dir', await appConfigDir(), '--default-data-folder', await join(await documentDir(), 'TcheOrganiza')],
+    }),
     setWindowTheme: async (theme) => {
       await getCurrentWindow().setTheme(theme)
     },

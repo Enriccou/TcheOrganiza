@@ -75,3 +75,12 @@ describe('NodeFileStore', () => {
     expect(await store.readText('nada.json')).toBeNull()
   })
 })
+
+describe('Conectar com IA', () => {
+  it('monta o trecho mcpServers com o executável e os argumentos', async () => {
+    const { buildAiConfig } = await import('../src/presentation/ai-config')
+    expect(JSON.parse(buildAiConfig({ command: 'C:\\App\\tcheorganiza-mcp.exe', args: ['--config-dir', 'C:\\cfg'] }))).toEqual({
+      mcpServers: { tcheorganiza: { command: 'C:\\App\\tcheorganiza-mcp.exe', args: ['--config-dir', 'C:\\cfg'] } },
+    })
+  })
+})

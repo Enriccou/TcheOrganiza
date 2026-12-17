@@ -11,6 +11,8 @@
     { "identifier": "fs:allow-exists", "allow": [{ "path": "$APPCONFIG" }, { "path": "$APPCONFIG/**" }, { "path": "$DOCUMENT/TcheOrganiza" }, { "path": "$DOCUMENT/TcheOrganiza/**" }] },
     { "identifier": "fs:allow-mkdir", "allow": [{ "path": "$APPCONFIG" }, { "path": "$APPCONFIG/**" }, { "path": "$DOCUMENT/TcheOrganiza" }, { "path": "$DOCUMENT/TcheOrganiza/**" }] },
     { "identifier": "fs:allow-read-dir", "allow": [{ "path": "$DOCUMENT/TcheOrganiza" }, { "path": "$DOCUMENT/TcheOrganiza/**" }] },
+    { "identifier": "fs:allow-watch", "allow": [{ "path": "$DOCUMENT/TcheOrganiza" }, { "path": "$DOCUMENT/TcheOrganiza/**" }] },
+    "fs:allow-unwatch",
     { "identifier": "fs:allow-read-text-file", "allow": [{ "path": "$APPCONFIG/**" }, { "path": "$DOCUMENT/TcheOrganiza/**" }] },
     { "identifier": "fs:allow-write-text-file", "allow": [{ "path": "$APPCONFIG/**" }, { "path": "$DOCUMENT/TcheOrganiza/**" }] },
     { "identifier": "fs:allow-rename", "allow": [{ "path": "$APPCONFIG/**" }, { "path": "$DOCUMENT/TcheOrganiza/**" }] }

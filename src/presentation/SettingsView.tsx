@@ -8,11 +8,13 @@ interface Props {
   notice: string | null
   onChangeAppearance: (changes: AppearanceChanges) => void
   onChangeDataFolder: () => void
+  canConnectAi: boolean
+  onConnectAi: () => void
 }
 
 const THEME_LABEL: Record<Theme, string> = { dark: 'Escuro', light: 'Claro' }
 
-export function SettingsView({ data, canPickFolder, notice, onChangeAppearance, onChangeDataFolder }: Props) {
+export function SettingsView({ data, canPickFolder, notice, onChangeAppearance, onChangeDataFolder, canConnectAi, onConnectAi }: Props) {
   const { settings, dataFolderPath } = data
   return (
     <div className="page settings">
@@ -81,6 +83,21 @@ export function SettingsView({ data, canPickFolder, notice, onChangeAppearance, 
           Ao trocar, se a pasta nova estiver vazia eu copio seus dados para lá. Se ela já tiver dados do TcheOrganiza, uso o que estiver nela. A pasta antiga não é apagada.
         </p>
         {notice && <p className="ok-note">{notice}</p>}
+      </section>
+
+      <section className="set-box">
+        <div className="sec">Inteligência artificial</div>
+        <div className="set-row">
+          <div className="set-label">Servidor MCP<small>Deixa uma IA ler seus projetos e criar cards.</small></div>
+          <div className="folder-pick">
+            <button className="primary" disabled={!canConnectAi} onClick={onConnectAi} title={canConnectAi ? '' : 'Disponível só no app para Windows'}>
+              Conectar com IA
+            </button>
+          </div>
+        </div>
+        <p className="hint-left">
+          Copia a configuração pronta para o Claude Desktop e outros clientes MCP. A IA só enxerga a pasta de dados acima e nunca apaga nada.
+        </p>
       </section>
     </div>
   )
