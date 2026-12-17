@@ -39,9 +39,14 @@ O instalador já traz o servidor MCP (`tcheorganiza-mcp.exe`, ao lado do app), s
 1. No app, abra **Configurações › Inteligência artificial** e clique em **Conectar com IA**: a configuração pronta vai para a área de transferência.
 2. Cole no arquivo de configuração do cliente (no Claude Desktop: **Configurações › Desenvolvedor › Editar configuração**) e reinicie o cliente.
 
-Ferramentas: `listar_projetos`, `ler_kanban`, `criar_card`, `editar_card`, `mover_card`, `alternar_item_checklist`, `adicionar_item_checklist`, `criar_pagina`, `ler_pagina`.
+Ferramentas:
 
-- A IA só lê e grava na pasta de dados configurada e **não tem ferramenta de exclusão**.
+- **Ler:** `listar_projetos`, `ler_kanban`, `ler_pagina`, `listar_lixeira`.
+- **Criar:** `criar_projeto`, `criar_projeto_completo` (projeto, cards com checklist e páginas de uma vez), `criar_card`, `criar_pagina`, `adicionar_item_checklist`.
+- **Editar:** `editar_projeto`, `editar_card`, `mover_card`, `alternar_item_checklist`, `editar_pagina` (também funciona em páginas criadas à mão).
+- **Excluir e restaurar:** `excluir_*` e `restaurar_*` para card, página e projeto.
+
+- A IA só lê e grava na pasta de dados configurada. A exclusão é **sempre lógica**: vai para a lixeira, o arquivo nunca é apagado e dá para restaurar.
 - O servidor usa os mesmos commands e queries do app. Quando a IA grava, o app recarrega sozinho.
 - Se você trocar a pasta de dados nas configurações, o servidor passa a usar a nova na próxima chamada.
 

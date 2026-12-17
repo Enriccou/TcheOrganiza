@@ -70,6 +70,7 @@ Criado automaticamente junto com o projeto, com as colunas padrão "A fazer", "E
       "priority": "high",
       "createdAt": "2026-12-12T14:30:00Z",
       "updatedAt": "2026-12-15T09:10:00Z",
+      "deletedAt": null,
       "checklist": [
         {
           "id": "<uuid>",
@@ -89,6 +90,7 @@ Regras:
 - `priority`: `"high" | "medium" | "low"` (Alta, Média, Baixa).
 - `tag`: texto curto; a cor da tag é definida pelo app.
 - A coluna do card é definida por qual `cardOrder` o contém. Mover um card é remover o id de uma lista e inseri-lo em outra, na posição desejada, tudo num único salvamento.
+- `deletedAt`: nulo (ou ausente, em arquivos antigos) = card ativo. Com data, o card está na lixeira: continua no arquivo e na `cardOrder`, mas não aparece no kanban nem na contagem.
 - A checklist aceita subitens (`children`). O progresso do card ("3/6") é calculado no domínio contando os itens marcados.
 
 ## pages/<pageId>.json
@@ -99,14 +101,17 @@ Regras:
   "title": "Ideias de layout",
   "content": "Texto em Markdown.",
   "createdAt": "2026-12-03T18:00:00Z",
-  "updatedAt": "2026-12-10T12:00:00Z"
+  "updatedAt": "2026-12-10T12:00:00Z",
+  "deletedAt": null
 }
 ```
+`deletedAt` funciona como no card: com data, a página está na lixeira e some da lista do projeto.
+
 Na v1 o conteúdo da página é um texto em Markdown. Blocos estilo Notion ficam para uma versão futura.
 
 ## Mapeamento para a Clean Architecture
 - **Domain:** entidades `Project`, `KanbanBoard`, `Column`, `Card`, `ChecklistItem`, `Page`, e a regra de prioridade e de progresso. Não conhecem JSON.
-- **Application:** interfaces `ProjectRepository`, `KanbanRepository`, `PageRepository`. Commands: `CreateProject`, `CreateCard`, `MoveCard`, `UpdateCard`, `ToggleChecklistItem`, `CreatePage`, `DeleteProject` (exclusão lógica), `RestoreProject`. Queries: `ListProjects`, `ListDeletedProjects`, `GetKanban`, `GetCard`, `GetPage`.
+- **Application:** interfaces `ProjectRepository`, `KanbanRepository`, `PageRepository`. Commands: `CreateProject`, `CreateCard`, `MoveCard`, `UpdateCard`, `ToggleChecklistItem`, `CreatePage`, `UpdatePage`, `UpdateProject`, `CreateProjectWithContent`, `DeleteProject`/`DeleteCard`/`DeletePage` (exclusão lógica) e os respectivos `Restore…`. Queries: `ListProjects`, `ListDeletedProjects`, `GetKanban`, `GetTrash`, `GetPage`.
 - **Infrastructure:** implementações dos repositórios que leem e gravam os arquivos acima, com os mapeadores entre JSON e entidades e a validação de `schemaVersion`.
 - **Presentation:** React, só dispara commands e queries.
 
