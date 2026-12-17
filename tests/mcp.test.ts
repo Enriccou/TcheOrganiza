@@ -57,8 +57,39 @@ describe('servidor MCP', () => {
     expect((await call('listar_projetos')).error).toBe(false)
   })
 
-  it('não oferece ferramenta de exclusão', async () => {
-    const { call } = await connect()
+  it('cria projeto completo, edita projeto e página existente', async () => {
+    const { call, app } = await connect()
+    const { projectId } = (await call('criar_projeto_completo', {
+      name: 'Casa',
+      cards: [{ title: 'Pintar', column: 'A fazer', checklist: [{ text: 'Tinta', children: [{ text: 'Branca' }] }] }],
+      pages: [{ title: 'Ideias', content: 'v1' }],
+    })).data
+    expect((await call('ler_kanban', { projectId })).data.columns[0].cards[0].progress).toEqual({ done: 0, total: 2 })
+    await call('editar_projeto', { projectId, name: 'Casa nova' })
+    expect((await app.queries.listProjects())[0].name).toBe('Casa nova')
+    const pageId = (await app.queries.listProjects())[0].pages[0].id
+    await call('editar_pagina', { projectId, pageId, content: 'v2' })
+    expect((await call('ler_pagina', { projectId, pageId })).data.content).toBe('v2')
+    expect((await call('criar_projeto_completo', { name: 'X', cards: [{ title: 'a', column: 'nada' }] })).error).toBe(true)
+  })
+
+  it('exclui e restaura só de forma lógica, sem ferramenta que apague arquivo', async () => {
+    const { call, app, base } = await connect()
+    const projectId = await app.commands.createProject({ name: 'P' })
+    const columnId = (await app.queries.getKanban(projectId)).columns[0].id
+    const { cardId } = (await call('criar_card', { projectId, columnId, title: 'C' })).data
+    const { pageId } = (await call('criar_pagina', { projectId, title: 'N' })).data
+    await call('excluir_card', { projectId, cardId })
+    await call('excluir_pagina', { projectId, pageId })
+    await call('excluir_projeto', { projectId })
+    const trash = (await call('listar_lixeira', { projectId })).data
+    expect([trash.projetos.length, trash.cards.length, trash.pages.length]).toEqual([1, 1, 1])
+    expect((await call('listar_projetos')).data).toEqual([])
+    await call('restaurar_projeto', { projectId })
+    await call('restaurar_card', { projectId, cardId })
+    await call('restaurar_pagina', { projectId, pageId })
+    expect((await call('ler_kanban', { projectId })).data.columns[0].cards).toHaveLength(1)
+    expect(await readFile(join(base, 'dados', 'projects', projectId, 'pages', `${pageId}.json`), 'utf8')).toContain('"deletedAt": null')
     expect((await call('apagar_card')).error).toBe(true)
   })
 })
